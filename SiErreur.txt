@@ -1,0 +1,9 @@
+Si erreur remplacer : 
+
+let pauseOverlayVisible = false;
+let savedTitle = document.title;
+
+Par : 
+
+let globalPauseOverlayVisible = false;
+let globalSavedTitle = document.title;

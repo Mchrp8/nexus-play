@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUS PLAY — Game Launcher</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+    body{min-height:100vh;color:white;overflow-x:hidden;background:radial-gradient(circle at 15% 15%,rgba(239,68,68,.22),transparent 28%),radial-gradient(circle at 85% 25%,rgba(34,211,238,.18),transparent 30%),radial-gradient(circle at 50% 90%,rgba(168,85,247,.20),transparent 34%),linear-gradient(135deg,#020617,#080b18 48%,#020617)}
+    body:before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,rgba(0,0,0,1),rgba(0,0,0,.25));pointer-events:none;z-index:0}
+    body:after{content:"";position:fixed;inset:0;background:repeating-linear-gradient(to bottom,rgba(255,255,255,.025) 0px,rgba(255,255,255,.025) 1px,transparent 1px,transparent 4px);opacity:.45;pointer-events:none;z-index:20}
+    .boot{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:#020617;animation:bootOut .7s ease forwards;animation-delay:2.5s}
+    .boot-box{width:min(500px,90%);padding:24px;border-radius:28px;background:rgba(15,23,42,.78);border:1px solid rgba(255,255,255,.13);box-shadow:0 0 90px rgba(34,211,238,.18)}
+    .boot-title{font-size:34px;font-weight:1000;letter-spacing:-1.5px;margin-bottom:16px;color:#e0f2fe;text-shadow:0 0 28px rgba(34,211,238,.55)}
+    .boot-line{color:#86efac;font-family:Consolas,monospace;font-size:13px;line-height:1.7;opacity:0;animation:showLine .35s ease forwards}
+    .boot-line:nth-child(2){animation-delay:.25s}.boot-line:nth-child(3){animation-delay:.7s}.boot-line:nth-child(4){animation-delay:1.15s}.boot-line:nth-child(5){animation-delay:1.6s}
+    .boot-progress{height:10px;background:rgba(255,255,255,.09);border-radius:999px;overflow:hidden;margin-top:18px}
+    .boot-progress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#a855f7,#ef4444);border-radius:inherit;animation:load 2.1s ease forwards;box-shadow:0 0 26px rgba(34,211,238,.45)}
+    @keyframes showLine{to{opacity:1}}@keyframes load{to{width:100%}}@keyframes bootOut{to{opacity:0;visibility:hidden;transform:scale(1.04)}}
+    .app{position:relative;z-index:2;width:min(1280px,100%);margin:0 auto;padding:24px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:30px}
+    .brand{display:flex;align-items:center;gap:14px}.logo{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 30% 25%,#fff,#22d3ee 32%,#7c3aed 72%);box-shadow:0 0 40px rgba(34,211,238,.45),inset 0 1px 0 rgba(255,255,255,.35);animation:logoPulse 3s ease-in-out infinite}
+    @keyframes logoPulse{50%{transform:scale(1.07) rotate(2deg)}}.brand h1{font-size:25px;letter-spacing:-1px}.brand p{color:#94a3b8;font-size:13px;margin-top:2px}
+    .profile{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:999px;background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);box-shadow:0 18px 70px rgba(0,0,0,.25);cursor:pointer}
+    .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ef4444,#f97316);font-weight:1000}.profile strong{display:block;font-size:14px}.profile span{color:#aab3cf;font-size:12px}
+    .hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:stretch;margin-bottom:22px}
+    .hero-main{position:relative;overflow:hidden;min-height:330px;padding:28px;border-radius:34px;background:linear-gradient(90deg,rgba(2,6,23,.95),rgba(2,6,23,.62)),radial-gradient(circle at 78% 45%,rgba(239,68,68,.48),transparent 28%),linear-gradient(135deg,#111827,#020617);border:1px solid rgba(255,255,255,.13);box-shadow:0 30px 110px rgba(0,0,0,.38)}
+    .hero-main:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 45%,rgba(239,68,68,.38),transparent 22%),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 16px);pointer-events:none}
+    .hero-content{position:relative;z-index:1;max-width:620px}.badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(239,68,68,.13);border:1px solid rgba(248,113,113,.24);color:#fecaca;font-size:12px;font-weight:900;margin-bottom:16px}
+    .hero h2{font-size:clamp(42px,7vw,82px);line-height:.88;letter-spacing:-4px;margin-bottom:14px}.hero h2 span{color:#ef4444;text-shadow:0 0 35px rgba(239,68,68,.6)}
+    .hero p{color:#cbd5e1;max-width:590px;line-height:1.55;margin-bottom:20px}.actions{display:flex;flex-wrap:wrap;gap:12px}
+    .btn{border:none;border-radius:17px;padding:13px 16px;cursor:pointer;color:white;font-weight:1000;letter-spacing:-.2px;transition:.16s ease;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+    .btn:hover{transform:translateY(-3px);background:rgba(255,255,255,.15)}.btn.primary{background:linear-gradient(135deg,#ef4444,#f97316);border-color:rgba(248,113,113,.35);box-shadow:0 18px 55px rgba(239,68,68,.22)}.btn.blue{background:linear-gradient(135deg,#2563eb,#06b6d4);border-color:rgba(34,211,238,.28)}.btn.green{background:linear-gradient(135deg,#16a34a,#22c55e);border-color:rgba(34,197,94,.3)}.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+    .hero-side{display:grid;gap:14px}.side-card{border-radius:28px;padding:20px;background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(20px);box-shadow:0 22px 80px rgba(0,0,0,.26)}
+    .side-card small{color:#7dd3fc;text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:900}.side-card strong{display:block;font-size:28px;margin-top:8px}.side-card p{color:#aab3cf;font-size:13px;line-height:1.45;margin-top:8px}
+    .xp-mini{height:10px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:12px}.xp-mini span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#22d3ee,#a855f7);border-radius:inherit;transition:.3s}
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:16px;margin:30px 0 16px}.section-title h2{font-size:28px;letter-spacing:-1px}.section-title p{color:#94a3b8;font-size:14px}
+    .games{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.game-card{position:relative;overflow:hidden;min-height:310px;border-radius:30px;background:rgba(15,23,42,.66);border:1px solid rgba(255,255,255,.12);box-shadow:0 24px 90px rgba(0,0,0,.30);transition:.22s ease}
+    .game-card:hover{transform:translateY(-8px) scale(1.01);border-color:rgba(255,255,255,.24)}.game-art{height:150px;position:relative;overflow:hidden;background:radial-gradient(circle at 70% 35%,rgba(239,68,68,.45),transparent 26%),linear-gradient(135deg,#7f1d1d,#020617)}
+    .game-art.zombie:after{content:"🧟";position:absolute;right:22px;top:20px;font-size:82px;filter:drop-shadow(0 0 25px rgba(239,68,68,.5));animation:float 3.3s ease-in-out infinite}
+    .game-art.bitcoin{background:radial-gradient(circle at 72% 36%,rgba(250,204,21,.48),transparent 28%),linear-gradient(135deg,#78350f,#020617)}.game-art.bitcoin:after{content:"₿";position:absolute;right:28px;top:-8px;font-size:118px;font-weight:1000;color:#facc15;opacity:.86;text-shadow:0 0 35px rgba(250,204,21,.6);animation:float 3.3s ease-in-out infinite}
+    .game-art.locked{
+  background:
+    radial-gradient(circle at 72% 36%,rgba(34,211,238,.34),transparent 28%),
+    linear-gradient(135deg,#172554,#020617);
+}
+
+.game-art.locked:after{
+  content:"🔒";
+  position:absolute;
+  right:28px;
+  top:28px;
+  font-size:76px;
+  opacity:.75;
+  animation:float 3.3s ease-in-out infinite;
+}
+
+.game-art.snake{
+  background:
+    radial-gradient(circle at 72% 36%, rgba(34,197,94,.34), transparent 28%),
+    linear-gradient(135deg,#052e2b,#020617);
+}
+
+.game-art.snake:after{
+  content:"🐍";
+  position:absolute;
+  right:28px;
+  top:20px;
+  font-size:82px;
+  opacity:.9;
+  animation:float 3.3s ease-in-out infinite;
+}
+
+.tag.blue{
+  color:#dbeafe;
+  background:rgba(59,130,246,.12);
+  border-color:rgba(59,130,246,.25);
+}
+
+
+    
+    @keyframes float{50%{transform:translateY(-8px) rotate(2deg)}}.game-content{padding:18px}.game-content h3{font-size:21px;letter-spacing:-.6px;margin-bottom:8px}.game-content p{color:#aab3cf;line-height:1.45;font-size:13px;margin-bottom:14px}
+    .game-meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.tag{padding:6px 9px;border-radius:999px;font-size:11px;color:#e0f2fe;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.18);font-weight:900}.tag.red{color:#fecaca;background:rgba(239,68,68,.12);border-color:rgba(248,113,113,.20)}.tag.gold{color:#fef3c7;background:rgba(250,204,21,.12);border-color:rgba(250,204,21,.20)}
+    .progress-line{height:9px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,.09);margin-bottom:14px}.progress-line span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ef4444,#f97316);width:65%}.progress-line.blue span{background:linear-gradient(90deg,#2563eb,#06b6d4);width:12%}
+    .objectives{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:26px}.objective{padding:16px;border-radius:24px;background:rgba(15,23,42,.62);border:1px solid rgba(255,255,255,.12);box-shadow:0 22px 70px rgba(0,0,0,.22)}.objective.done{border-color:rgba(34,197,94,.32);background:rgba(34,197,94,.08)}.objective h3{font-size:15px;margin-bottom:7px}.objective p{color:#aab3cf;font-size:13px;line-height:1.4;margin-bottom:12px}.objective .reward{color:#fde68a;font-size:12px;font-weight:1000;margin-bottom:10px}
+    .bottom-bar{margin-top:26px;padding:18px;border-radius:28px;background:rgba(15,23,42,.58);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px);display:flex;justify-content:space-between;align-items:center;gap:16px;color:#cbd5e1}
+    .modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;background:rgba(0,0,0,.62);backdrop-filter:blur(12px);padding:18px}.modal.show{display:grid}.modal-box{width:min(580px,100%);padding:24px;border-radius:30px;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.14);box-shadow:0 30px 120px rgba(0,0,0,.55)}.modal-box h2{font-size:28px;margin-bottom:8px}.modal-box p{color:#cbd5e1;line-height:1.5;margin-bottom:18px}
+    .nameInput{width:100%;border:none;outline:none;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:white;padding:15px;border-radius:18px;font-size:16px;margin-bottom:14px}
+    .toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translateX(-50%) translateY(90px);padding:12px 16px;border-radius:999px;background:rgba(15,23,42,.92);border:1px solid rgba(255,255,255,.14);color:white;backdrop-filter:blur(16px);box-shadow:0 20px 80px rgba(0,0,0,.35);transition:.3s ease;font-size:14px}.toast.show{transform:translateX(-50%) translateY(0)}
+    @media(max-width:980px){.hero{grid-template-columns:1fr}.games{grid-template-columns:repeat(2,1fr)}.objectives{grid-template-columns:1fr}}@media(max-width:650px){.app{padding:16px}.topbar{align-items:flex-start;flex-direction:column}.profile{width:100%}.games{grid-template-columns:1fr}.hero-main{min-height:360px;padding:22px}.bottom-bar{flex-direction:column;align-items:stretch}}
+  </style>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+</head>
+<body>
+  <div class="boot"><div class="boot-box"><div class="boot-title">NEXUS PLAY</div><div class="boot-line">&gt; Initialisation du launcher...</div><div class="boot-line">&gt; Chargement des objectifs...</div><div class="boot-line">&gt; Connexion au profil joueur...</div><div class="boot-line">&gt; Interface prête.</div><div class="boot-progress"><span></span></div></div></div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><div class="logo">🎮</div><div><h1>NEXUS PLAY</h1><p>Launcher gaming futuriste</p></div></div>
+      <div class="profile" onclick="openNameModal()"><div class="avatar" id="avatar">M</div><div><strong id="profileName">Mathis</strong><span id="profileLevel">Niveau 1 • 0 XP</span></div></div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-main"><div class="hero-content"><div class="badge">🔥 Jeu principal</div><h2>Survival <span>Zombie</span></h2><p>Survis aux vagues, améliore tes armes, débloque plusieurs canons, affronte des boss, choisis des bonus et construis ton arsenal.</p><div class="actions"><a class="btn primary" href="games/survival/survival.html" onclick="completeObjective('launch_survival')">▶ Jouer maintenant</a><button class="btn" onclick="openDetails('Survival Zombie')">📋 Détails</button><button class="btn blue" onclick="scrollToObjectives()">🏆 Succès</button></div></div></div>
+      <div class="hero-side">
+        <div class="side-card"><small>Profil</small><strong id="sideLevel">Niveau 1</strong><p id="sideXp">0 / 100 XP</p><div class="xp-mini"><span id="xpFill"></span></div></div>
+        <div class="side-card"><small>Objectifs</small><strong id="objectiveCount">0 / 4</strong><p>Réalise les objectifs pour gagner de l'XP et augmenter ton profil.</p></div>
+        <div class="side-card">
+  <small>Mode</small>
+  <strong>Survie active</strong>
+  <p>Progresse dans Survival Zombie pour débloquer de l'XP et augmenter ton profil.</p>
+</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-title"><div><h2>Objectifs du profil</h2><p>Réclame les récompenses quand les objectifs sont réalisés.</p></div></div>
+      <div class="objectives" id="objectives"></div>
+    </section>
+
+    <section><div class="section-title"><div><h2>Bibliothèque de jeux</h2><p>Sélectionne un jeu à lancer ou prépare les prochains emplacements.</p></div></div><div class="games" id="games"></div></section>
+
+    <footer class="bottom-bar">
+  <div>
+    <strong>NEXUS PLAY</strong>
+    <span>Made by Mathou</span>
+  </div>
+  <button class="btn" onclick="scrollToObjectives()">🎯 Voir objectifs</button>
+</footer>
+    
+  </div>
+
+  <div class="modal" id="modal"><div class="modal-box"><h2 id="modalTitle">Titre</h2><p id="modalText">Description</p><div class="actions"><button class="btn primary" id="modalPlay">Jouer</button><button class="btn" onclick="closeDetails()">Fermer</button></div></div></div>
+
+  <div class="modal" id="nameModal"><div class="modal-box"><h2>Créer ton profil</h2><p>Choisis ton pseudo pour le launcher. Tu pourras le changer plus tard en cliquant sur ton profil.</p><input class="nameInput" id="nameInput" maxlength="16" placeholder="Ton pseudo"><div class="actions"><button class="btn primary" onclick="saveName()">Valider</button></div></div></div>
+
+  <div class="toast" id="toast">Message</div>
+
+  <script>
+
+    function scrollToObjectives() {
+  document.getElementById("objectives").scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+    const SAVE_KEY = "nexus_play_profile_v2";
+
+    const defaultProfile = {
+      name: "",
+      level: 1,
+      xp: 0,
+      xpNeed: 100,
+      completed: {},
+      claimed: {}
+    };
+
+    let profile = JSON.parse(localStorage.getItem(SAVE_KEY) || "null") || structuredClone(defaultProfile);
+
+    const objectives = [
+  {
+    id: "survival_played",
+    title: "Première sortie",
+    desc: "Lance Survival Zombie au moins une fois.",
+    reward: 50
+  },
+  {
+    id: "survival_wave_3",
+    title: "Survivant débutant",
+    desc: "Atteins la vague 3 dans Survival Zombie.",
+    reward: 120
+  },
+  {
+    id: "survival_wave_5",
+    title: "Chasseur de boss",
+    desc: "Atteins la vague 5 dans Survival Zombie.",
+    reward: 220
+  },
+  {
+    id: "survival_level_3",
+    title: "Combattant renforcé",
+    desc: "Atteins le niveau 3 dans Survival Zombie.",
+    reward: 160
+  },
+  {
+    id: "survival_money_1000",
+    title: "Pilleur",
+    desc: "Gagne au moins 1000 $ dans Survival Zombie.",
+    reward: 180
+  }
+];
+
+    const games = [
+      {
+  name:"NEXUS Snake",
+  art:"snake",
+  tags:["Installé","Arcade","Snake"],
+  tagClass:"blue",
+  desc:"Snake futuriste personnalisable avec skins, couleurs, vitesse, plusieurs pommes et sauvegarde.",
+  progress:100,
+  play:"games/snake/snake.html"
+},
+      {name:"Survival Zombie",art:"zombie",tags:["Installé","Action","Survie"],tagClass:"red",desc:"Jeu de survie avec vagues, boss, boutique, canons, tourelles et upgrades.",progress:82,play:"games/survival/survival.html"},
+      {name:"Bitcoin Miner",art:"bitcoin",tags:["Bientôt","Idle","Tycoon"],tagClass:"gold",desc:"Construis une ferme crypto, achète des GPU, améliore tes revenus et deviens riche.",progress:12,objective:"open_bitcoin"},
+      {name:"Space Survival",art:"locked",tags:["Concept","Espace"],desc:"Survis dans l’espace, esquive les astéroïdes, améliore ton vaisseau et explore.",progress:5},
+      {name:"Hacker Simulator",art:"locked",tags:["Concept","Cyber"],desc:"Terminal, missions, upgrades, scans de réseau fictifs et ambiance Mr Robot.",progress:5},
+      {name:"Cyber Runner",art:"locked",tags:["Concept","Course"],desc:"Runner néon rapide avec obstacles, dash, score, musique et effets de vitesse.",progress:5},
+      {name:"AI Core",art:"locked",tags:["Concept","IA"],desc:"Une IA virtuelle à faire évoluer avec humeur, mémoire, réactions et mini-jeux.",progress:5}
+    ];
+
+    const gameBox = document.getElementById("games");
+    const modal = document.getElementById("modal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalText = document.getElementById("modalText");
+    const modalPlay = document.getElementById("modalPlay");
+    const toastEl = document.getElementById("toast");
+    const nameModal = document.getElementById("nameModal");
+
+    function saveProfile() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(profile));
+    }
+
+    function addXP(amount) {
+      profile.xp += amount;
+
+      while (profile.xp >= profile.xpNeed) {
+        profile.xp -= profile.xpNeed;
+        profile.level += 1;
+        profile.xpNeed = Math.floor(profile.xpNeed * 1.35);
+        toast("Niveau " + profile.level + " atteint !");
+      }
+
+      saveProfile();
+      renderProfile();
+      renderObjectives();
+    }
+
+    function completeObjective(id) {
+      if (!profile.completed[id]) {
+        profile.completed[id] = true;
+        saveProfile();
+        renderObjectives();
+        toast("Objectif réalisé !");
+      }
+    }
+
+    function claimObjective(id) {
+      const obj = objectives.find(o => o.id === id);
+      if (!profile.completed[id] || profile.claimed[id]) return;
+
+      profile.claimed[id] = true;
+      addXP(obj.reward);
+      toast("+" + obj.reward + " XP");
+    }
+
+    function renderProfile() {
+      const name = profile.name || "Joueur";
+      document.getElementById("profileName").textContent = name;
+      document.getElementById("avatar").textContent = name.trim()[0]?.toUpperCase() || "J";
+      document.getElementById("profileLevel").textContent = "Niveau " + profile.level + " • " + profile.xp + " XP";
+      document.getElementById("sideLevel").textContent = "Niveau " + profile.level;
+      document.getElementById("sideXp").textContent = profile.xp + " / " + profile.xpNeed + " XP";
+      document.getElementById("xpFill").style.width = Math.min(100, profile.xp / profile.xpNeed * 100) + "%";
+
+      const done = objectives.filter(o => profile.claimed[o.id]).length;
+      document.getElementById("objectiveCount").textContent = done + " / " + objectives.length;
+    }
+
+    function renderObjectives() {
+      const box = document.getElementById("objectives");
+
+      box.innerHTML = objectives.map(obj => {
+        const completed = !!profile.completed[obj.id];
+        const claimed = !!profile.claimed[obj.id];
+
+        let button = `<button class="btn" disabled>À faire</button>`;
+        if (completed && !claimed) button = `<button class="btn green" onclick="claimObjective('${obj.id}')">Réclamer</button>`;
+        if (claimed) button = `<button class="btn" disabled>Réclamé</button>`;
+
+        return `
+          <div class="objective ${claimed ? "done" : ""}">
+            <h3>${claimed ? "✅" : completed ? "🎁" : "🎯"} ${obj.title}</h3>
+            <p>${obj.desc}</p>
+            <div class="reward">Récompense : ${obj.reward} XP</div>
+            ${button}
+          </div>
+        `;
+      }).join("");
+
+      renderProfile();
+    }
+
+    function renderGames() {
+      gameBox.innerHTML = games.map(g => `
+        <article class="game-card">
+          <div class="game-art ${g.art}"></div>
+          <div class="game-content">
+            <div class="game-meta">
+              ${g.tags.map((t,i)=>`<span class="tag ${i===0?(g.tagClass||""):""}">${t}</span>`).join("")}
+            </div>
+            <h3>${g.name}</h3>
+            <p>${g.desc}</p>
+            <div class="progress-line ${g.play?"":"blue"}"><span style="width:${g.progress}%"></span></div>
+            <div class="actions">
+              ${g.play ? `<a class="btn primary" href="${g.play}" onclick="completeObjective('launch_survival')">Jouer</a>` : `<button class="btn blue" onclick="toast('${g.name} sera créé après')">Prévu</button>`}
+              <button class="btn" onclick="openDetails('${g.name}')">Détails</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openDetails(name) {
+      const g = games.find(x => x.name === name);
+      if (g.objective) completeObjective(g.objective);
+
+      modalTitle.textContent = name;
+      modalText.textContent = g.desc + (g.play ? " Ce jeu est prêt à être lancé." : " Ce jeu est un emplacement prévu pour plus tard.");
+      modalPlay.textContent = g.play ? "Jouer" : "Bientôt";
+      modalPlay.onclick = () => g.play ? location.href = g.play : toast("Ce jeu n'est pas encore créé");
+      modal.classList.add("show");
+    }
+
+    function closeDetails() {
+      modal.classList.remove("show");
+    }
+
+    function openNameModal() {
+      document.getElementById("nameInput").value = profile.name || "";
+      nameModal.classList.add("show");
+      setTimeout(() => document.getElementById("nameInput").focus(), 80);
+    }
+
+    function saveName() {
+      const value = document.getElementById("nameInput").value.trim();
+
+      if (value.length < 2) {
+        toast("Pseudo trop court");
+        return;
+      }
+
+      profile.name = value;
+      saveProfile();
+      nameModal.classList.remove("show");
+      renderProfile();
+      toast("Profil sauvegardé");
+    }
+
+    function toast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      setTimeout(() => toastEl.classList.remove("show"), 1800);
+    }
+
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeDetails();
+        nameModal.classList.remove("show");
+      }
+
+      if (e.key === "Enter" && nameModal.classList.contains("show")) {
+        saveName();
+      }
+    });
+
+    renderGames();
+    renderObjectives();
+    renderProfile();
+
+    if (!profile.name) {
+      setTimeout(openNameModal, 2700);
+    }
+  </script>
+    <div id="pauseOverlay">
+  <div class="fakeEditor">
+
+    <div class="fakeTopbar">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span>main.py</span>
+    </div>
+
+<pre class="pauseText"><code class="language-python">
+import math
+import random
+import time
+import json
+import logging
+
+class MatrixAnalyzer:
+    def __init__(self, rows, cols):
+        self.rows = rows
+        self.cols = cols
+        self.matrix = [
+            [random.randint(1, 99) for _ in range(cols)]
+            for _ in range(rows)
+        ]
+
+    def average(self):
+        total = 0
+        count = 0
+
+        for row in self.matrix:
+            for value in row:
+                total += value
+                count += 1
+
+        return total / count
+
+
+def fibonacci(n):
+    sequence = [0, 1]
+
+    while len(sequence) < n:
+        sequence.append(sequence[-1] + sequence[-2])
+
+    return sequence
+
+
+def generate_statistics():
+    values = [
+        random.randint(0, 1000)
+        for _ in range(500)
+    ]
+
+    average = sum(values) / len(values)
+
+    variance = (
+        sum(
+            (x - average) ** 2
+            for x in values
+        ) / len(values)
+    )
+
+    deviation = math.sqrt(variance)
+
+    print("Average:", round(average, 2))
+    print("Variance:", round(variance, 2))
+    print("Deviation:", round(deviation, 2))
+
+
+def main():
+    analyzer = MatrixAnalyzer(10, 10)
+
+    print(analyzer.average())
+    print(fibonacci(25))
+
+    generate_statistics()
+
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+
+  </div>
+</div>
+
+<style>
+#pauseOverlay{
+  position:fixed;
+  inset:0;
+  background:#1e1e1e;
+  z-index:999999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
+}
+
+.fakeEditor{
+  width:95%;
+  max-width:1200px;
+  max-height:90vh;
+  background:#1e1e1e;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+  border:1px solid #2a2d2e;
+}
+
+.fakeTopbar{
+  height:42px;
+  background:#252526;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 16px;
+  color:#cccccc;
+  font-family:Segoe UI,sans-serif;
+  font-size:13px;
+  border-bottom:1px solid #333;
+}
+
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+}
+
+.red{background:#ff5f56;}
+.yellow{background:#ffbd2e;}
+.green{background:#27c93f;}
+
+.pauseText{
+  font-family:Consolas,"Courier New",monospace;
+  font-size:14px;
+  line-height:1.55;
+  width:100%;
+  max-height:calc(90vh - 42px);
+  overflow:auto;
+  padding:28px 40px;
+  margin:0;
+  background:#1e1e1e;
+}
+
+code[class*="language-"],
+pre[class*="language-"]{
+  background:#1e1e1e !important;
+  text-shadow:none !important;
+  font-family:Consolas,"Courier New",monospace !important;
+}
+</style>
+
+<script>
+let pauseOverlayVisible = false;
+let savedTitle = document.title;
+
+document.addEventListener("keydown", (e) => {
+
+  const isHideKey =
+    e.key === "Delete" ||
+    e.key === "Backspace" ||
+    e.code === "Delete" ||
+    e.code === "Backspace";
+
+  if (isHideKey && !pauseOverlayVisible) {
+
+    e.preventDefault();
+
+    pauseOverlayVisible = true;
+
+    savedTitle = document.title;
+
+    document.getElementById("pauseOverlay").style.display = "flex";
+
+    document.title = "Codeinfinity";
+  }
+
+  if (e.key === "Escape" && pauseOverlayVisible) {
+
+    e.preventDefault();
+
+    pauseOverlayVisible = false;
+
+    document.getElementById("pauseOverlay").style.display = "none";
+
+    document.title = savedTitle;
+  }
+});
+</script>
+</body>
+</html>
