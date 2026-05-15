@@ -1,0 +1,222 @@
+    
+    Overlay VS Code réutilisable (menu + jeux)
+
+    
+    1. Dans le <head>
+
+    Colle ceci juste avant </head> :
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+    
+
+    
+    
+    2. Juste avant </body>
+
+    Colle TOUT ce bloc :
+
+   <div id="pauseOverlay"> 
+  <div class="fakeEditor">
+
+    <div class="fakeTopbar">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span>main.py</span>
+    </div>
+
+<pre class="pauseText"><code class="language-python">
+import math
+import random
+import time
+import json
+import logging
+
+class MatrixAnalyzer:
+    def __init__(self, rows, cols):
+        self.rows = rows
+        self.cols = cols
+        self.matrix = [
+            [random.randint(1, 99) for _ in range(cols)]
+            for _ in range(rows)
+        ]
+
+    def average(self):
+        total = 0
+        count = 0
+
+        for row in self.matrix:
+            for value in row:
+                total += value
+                count += 1
+
+        return total / count
+
+
+def fibonacci(n):
+    sequence = [0, 1]
+
+    while len(sequence) < n:
+        sequence.append(sequence[-1] + sequence[-2])
+
+    return sequence
+
+
+def generate_statistics():
+    values = [
+        random.randint(0, 1000)
+        for _ in range(500)
+    ]
+
+    average = sum(values) / len(values)
+
+    variance = (
+        sum(
+            (x - average) ** 2
+            for x in values
+        ) / len(values)
+    )
+
+    deviation = math.sqrt(variance)
+
+    print("Average:", round(average, 2))
+    print("Variance:", round(variance, 2))
+    print("Deviation:", round(deviation, 2))
+
+
+def main():
+    analyzer = MatrixAnalyzer(10, 10)
+
+    print(analyzer.average())
+    print(fibonacci(25))
+
+    generate_statistics()
+
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+
+  </div>
+</div>
+
+<style>
+#pauseOverlay{
+  position:fixed;
+  inset:0;
+  background:#1e1e1e;
+  z-index:999999;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  overflow:auto;
+}
+
+.fakeEditor{
+  width:95%;
+  max-width:1200px;
+  max-height:90vh;
+  background:#1e1e1e;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,.45);
+  border:1px solid #2a2d2e;
+}
+
+.fakeTopbar{
+  height:42px;
+  background:#252526;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 16px;
+  color:#cccccc;
+  font-family:Segoe UI,sans-serif;
+  font-size:13px;
+  border-bottom:1px solid #333;
+}
+
+.dot{
+  width:12px;
+  height:12px;
+  border-radius:50%;
+}
+
+.red{background:#ff5f56;}
+.yellow{background:#ffbd2e;}
+.green{background:#27c93f;}
+
+.pauseText{
+  font-family:Consolas,"Courier New",monospace;
+  font-size:14px;
+  line-height:1.55;
+  width:100%;
+  max-height:calc(90vh - 42px);
+  overflow:auto;
+  padding:28px 40px;
+  margin:0;
+  background:#1e1e1e;
+}
+
+code[class*="language-"],
+pre[class*="language-"]{
+  background:#1e1e1e !important;
+  text-shadow:none !important;
+  font-family:Consolas,"Courier New",monospace !important;
+}
+</style>
+
+<script>
+let pauseOverlayVisible = false;
+let savedTitle = document.title;
+
+document.addEventListener("keydown", (e) => {
+
+  const isHideKey =
+    e.key === "Delete" ||
+    e.key === "Backspace" ||
+    e.code === "Delete" ||
+    e.code === "Backspace";
+
+  if (isHideKey && !pauseOverlayVisible) {
+
+    e.preventDefault();
+
+    pauseOverlayVisible = true;
+
+    savedTitle = document.title;
+
+    document.getElementById("pauseOverlay").style.display = "flex";
+
+    document.title = "CodeIninity";
+  }
+
+  if (e.key === "Escape" && pauseOverlayVisible) {
+
+    e.preventDefault();
+
+    pauseOverlayVisible = false;
+
+    document.getElementById("pauseOverlay").style.display = "none";
+
+    document.title = savedTitle;
+  }
+});
+</script>
+
+    
+
+    
+    
+    IMPORTANT
+
+    Dans les jeux, supprime les anciens raccourcis Escape qui faisaient :
+
+    returnToMenu();
+
+    Sinon Échap retournera au menu au lieu de fermer l’overlay.

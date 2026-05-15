@@ -61,6 +61,23 @@
     linear-gradient(135deg,#052e2b,#020617);
 }
 
+.game-art.longcat{
+  background:
+    radial-gradient(circle at 72% 36%, rgba(250,204,21,.40), transparent 28%),
+    linear-gradient(135deg,#4a3200,#020617);
+}
+
+.game-art.longcat:after{
+  content:"🐱";
+  position:absolute;
+  right:28px;
+  top:20px;
+  font-size:82px;
+  opacity:.95;
+  animation:float 3.3s ease-in-out infinite;
+  filter:drop-shadow(0 0 18px rgba(250,204,21,.55));
+}
+
 .game-art.snake:after{
   content:"🐍";
   position:absolute;
@@ -204,6 +221,17 @@
   progress:100,
   play:"games/snake/snake.html"
 },
+
+{
+  name:"NEXUS Cat",
+  art:"longcat",
+  tags:["Installé","Puzzle","Longcat"],
+  tagClass:"blue",
+  desc:"Puzzle inspiré de Longcat où le chat doit remplir toute la grille.",
+  progress:100,
+  play:"games/longcat/longcat.html"
+},
+
       {name:"Survival Zombie",art:"zombie",tags:["Installé","Action","Survie"],tagClass:"red",desc:"Jeu de survie avec vagues, boss, boutique, canons, tourelles et upgrades.",progress:82,play:"games/survival/survival.html"},
       {name:"Bitcoin Miner",art:"bitcoin",tags:["Bientôt","Idle","Tycoon"],tagClass:"gold",desc:"Construis une ferme crypto, achète des GPU, améliore tes revenus et deviens riche.",progress:12,objective:"open_bitcoin"},
       {name:"Space Survival",art:"locked",tags:["Concept","Espace"],desc:"Survis dans l’espace, esquive les astéroïdes, améliore ton vaisseau et explore.",progress:5},

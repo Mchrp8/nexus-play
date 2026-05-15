@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS Cat</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+body{min-height:100vh;overflow:hidden;color:white;background:radial-gradient(circle at 15% 15%,rgba(251,191,36,.22),transparent 30%),radial-gradient(circle at 85% 25%,rgba(251,113,133,.20),transparent 30%),linear-gradient(135deg,#160b07,#27110a 55%,#08030a)}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:44px 44px;pointer-events:none}
+.app{position:relative;z-index:2;width:min(1180px,100%);min-height:100vh;margin:0 auto;padding:22px;display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:center}
+.panel{border-radius:30px;background:rgba(30,16,12,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(22px);box-shadow:0 30px 100px rgba(0,0,0,.35)}
+.sidebar{padding:22px;display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;gap:12px;align-items:center}
+.logo{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:28px;background:radial-gradient(circle at 30% 25%,#fff,#fde047 34%,#f97316 78%);box-shadow:0 0 40px rgba(250,204,21,.45)}
+h1{font-size:28px;letter-spacing:-1px}.muted{color:#f8d7b0;line-height:1.5;font-size:14px}
+.stats{display:grid;gap:10px}.stat{padding:15px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.stat small{display:block;color:#fde68a;text-transform:uppercase;letter-spacing:.08em;font-size:11px;font-weight:900;margin-bottom:6px}.stat strong{font-size:26px;letter-spacing:-1px}
+.actions{display:grid;gap:10px}.btn{border:none;border-radius:17px;padding:13px 15px;cursor:pointer;color:white;font-weight:1000;transition:.16s ease;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.12);text-decoration:none;display:inline-flex;justify-content:center;align-items:center;gap:8px}
+.btn:hover{transform:translateY(-3px);background:rgba(255,255,255,.15)}.btn.primary{background:linear-gradient(135deg,#f59e0b,#f97316)}.btn.blue{background:linear-gradient(135deg,#ea580c,#f43f5e)}.btn.green{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.gamePanel{padding:22px;display:grid;place-items:center;min-height:720px;position:relative;overflow:hidden}.gamePanel:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(250,204,21,.12),transparent 38%);pointer-events:none}
+.boardWrap{position:relative;z-index:1;border-radius:28px;padding:14px;background:linear-gradient(135deg,rgba(250,204,21,.24),rgba(251,113,133,.18)),rgba(2,6,23,.62);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 80px rgba(250,204,21,.14),0 30px 90px rgba(0,0,0,.38)}
+canvas{display:block;border-radius:20px;background:#ff9a74;border:4px solid rgba(255,255,255,.88);box-shadow:inset 0 0 0 4px rgba(255,220,160,.65),inset 0 0 35px rgba(120,35,20,.22)}
+.overlay{position:absolute;inset:14px;border-radius:20px;display:grid;place-items:center;background:rgba(40,16,10,.78);backdrop-filter:blur(10px);z-index:5;text-align:center;padding:24px}.overlay.hidden{display:none}
+.overlay h2{font-size:clamp(34px,6vw,64px);line-height:.92;letter-spacing:-2px;margin-bottom:12px}.overlay h2 span{color:#fde047;text-shadow:0 0 35px rgba(250,204,21,.6)}.overlay p{color:#ffedd5;line-height:1.5;max-width:460px;margin:0 auto 18px}
+.kbd{display:inline-block;padding:3px 7px;border-radius:8px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.12);font-size:12px;font-weight:900}
+.mobileControls{display:none;grid-template-columns:repeat(3,62px);gap:10px;justify-content:center;margin-top:18px;position:relative;z-index:2}.mobileControls button{width:62px;height:62px;border-radius:20px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.08);color:white;font-size:24px;font-weight:1000}
+.toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translateX(-50%) translateY(90px);padding:12px 16px;border-radius:999px;background:rgba(30,16,12,.94);border:1px solid rgba(255,255,255,.14);transition:.3s ease}.toast.show{transform:translateX(-50%) translateY(0)}
+#pauseOverlay{position:fixed;inset:0;background:#1e1e1e;z-index:999999;display:none;align-items:center;justify-content:center;overflow:auto}
+.fakeEditor{width:95%;max-width:1200px;max-height:90vh;background:#1e1e1e;border-radius:12px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);border:1px solid #2a2d2e}.fakeTopbar{height:42px;background:#252526;display:flex;align-items:center;gap:10px;padding:0 16px;color:#cccccc;font-family:Segoe UI,sans-serif;font-size:13px;border-bottom:1px solid #333}.dot{width:12px;height:12px;border-radius:50%}.red{background:#ff5f56}.yellow{background:#ffbd2e}.green{background:#27c93f}.pauseText{font-family:Consolas,"Courier New",monospace;font-size:14px;line-height:1.55;width:100%;max-height:calc(90vh - 42px);overflow:auto;padding:28px 40px;margin:0;background:#1e1e1e}code[class*="language-"],pre[class*="language-"]{background:#1e1e1e!important;text-shadow:none!important;font-family:Consolas,"Courier New",monospace!important}
+@media(max-width:920px){body{overflow-y:auto}.app{grid-template-columns:1fr;align-items:start}.gamePanel{min-height:auto}.mobileControls{display:grid}}@media(max-width:520px){.app{padding:14px}.sidebar{padding:18px}.gamePanel{padding:14px}.boardWrap{padding:10px}.overlay{inset:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="panel sidebar">
+<div class="brand"><div class="logo">🐱</div><div><h1>NEXUS Cat</h1><p class="muted">Puzzle longcat futuriste.</p></div></div>
+<p class="muted">Le chat glisse jusqu’au blocage. Remplis toute la grille. Les niveaux sont générés puis vérifiés pour être réalisables.</p>
+<div class="stats"><div class="stat"><small>Niveau</small><strong id="levelText">1</strong></div><div class="stat"><small>Cases remplies</small><strong id="filledText">0%</strong></div><div class="stat"><small>Coups</small><strong id="movesText">0</strong></div></div>
+<div class="actions"><button class="btn primary" onclick="restartLevel()">🔄 Recommencer</button><button class="btn blue" onclick="undoMove()">↩ Undo</button><button class="btn green" onclick="nextLevel()">⏭ Niveau suivant</button><button class="btn" onclick="returnToMenu()">🎮 Menu</button></div>
+<p class="muted">Contrôles : <span class="kbd">Flèches</span> ou <span class="kbd">ZQSD</span>.</p>
+</aside>
+<main class="panel gamePanel">
+<div class="boardWrap"><canvas id="game"></canvas><div class="overlay" id="overlay"><div><h2>NEXUS <span>Cat</span></h2><p>Chat jaune, obstacles style Longcat, niveaux de plus en plus complexes et toujours réalisables.</p><button class="btn primary" onclick="startGame()">Commencer</button></div></div></div>
+<div class="mobileControls"><div></div><button onclick="moveCat(0,-1)">↑</button><div></div><button onclick="moveCat(-1,0)">←</button><button onclick="restartLevel()">🔄</button><button onclick="moveCat(1,0)">→</button><div></div><button onclick="moveCat(0,1)">↓</button><div></div></div>
+</main>
+</div>
+<div class="toast" id="toast">Message</div>
+
+<div id="pauseOverlay">
+  <div class="fakeEditor">
+    <div class="fakeTopbar">
+      <div class="dot red"></div>
+      <div class="dot yellow"></div>
+      <div class="dot green"></div>
+      <span>main.py</span>
+    </div>
+<pre class="pauseText"><code class="language-python">
+import math
+import random
+import time
+import json
+import logging
+
+class MatrixAnalyzer:
+    def __init__(self, rows, cols):
+        self.rows = rows
+        self.cols = cols
+        self.matrix = [
+            [random.randint(1, 99) for _ in range(cols)]
+            for _ in range(rows)
+        ]
+
+    def average(self):
+        total = 0
+        count = 0
+
+        for row in self.matrix:
+            for value in row:
+                total += value
+                count += 1
+
+        return total / count
+
+
+def fibonacci(n):
+    sequence = [0, 1]
+
+    while len(sequence) < n:
+        sequence.append(sequence[-1] + sequence[-2])
+
+    return sequence
+
+
+def generate_statistics():
+    values = [
+        random.randint(0, 1000)
+        for _ in range(500)
+    ]
+
+    average = sum(values) / len(values)
+
+    variance = (
+        sum(
+            (x - average) ** 2
+            for x in values
+        ) / len(values)
+    )
+
+    deviation = math.sqrt(variance)
+
+    print("Average:", round(average, 2))
+    print("Variance:", round(variance, 2))
+    print("Deviation:", round(deviation, 2))
+
+
+def main():
+    analyzer = MatrixAnalyzer(10, 10)
+
+    print(analyzer.average())
+    print(fibonacci(25))
+
+    generate_statistics()
+
+
+if __name__ == "__main__":
+    main()
+</code></pre>
+  </div>
+</div>
+
+<script>
+let pauseOverlayVisible=false;
+let savedTitle=document.title;
+document.addEventListener("keydown",(e)=>{
+  const isHideKey=e.key==="Delete"||e.key==="Backspace"||e.code==="Delete"||e.code==="Backspace";
+  if(isHideKey&&!pauseOverlayVisible){
+    e.preventDefault();
+    pauseOverlayVisible=true;
+    savedTitle=document.title;
+    document.getElementById("pauseOverlay").style.display="flex";
+    document.title="CodeIninity";
+  }
+  if(e.key==="Escape"&&pauseOverlayVisible){
+    e.preventDefault();
+    pauseOverlayVisible=false;
+    document.getElementById("pauseOverlay").style.display="none";
+    document.title=savedTitle;
+  }
+});
+</script>
+
+<script>
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const levelText=document.getElementById("levelText"),filledText=document.getElementById("filledText"),movesText=document.getElementById("movesText"),overlay=document.getElementById("overlay"),toastEl=document.getElementById("toast");
+const SAVE_KEY="nexus_cat_progress_yellow_v1",TOTAL_LEVELS=30;
+let currentLevel=Number(localStorage.getItem(SAVE_KEY)||0);if(currentLevel>=TOTAL_LEVELS)currentLevel=0;
+let level,cellSize=52,path=[],blocks=[],moves=0,history=[],running=false,won=false,cols=0,rows=0,start={x:0,y:0};
+
+function seededRandom(seed){let v=seed%2147483647;if(v<=0)v+=2147483646;return()=>{v=v*16807%2147483647;return(v-1)/2147483646}}
+
+    const handmadeMaps = [
+      {
+        name:"Niveau 1",
+        map:[
+          ".....",
+          ".....",
+          "..S..",
+          ".....",
+          "....."
+        ]
+      },
+      {
+        name:"Niveau 2",
+        map:[
+          "......",
+          "......",
+          "......",
+          "...S..",
+          "......",
+          "......"
+        ]
+      },
+      {
+        name:"Niveau 3",
+        map:[
+          ".......",
+          ".#.....",
+          "....S..",
+          "..#....",
+          ".....#.",
+          "......."
+        ]
+      },
+      {
+        name:"Niveau 4",
+        map:[
+          "........",
+          "........",
+          "##......",
+          "S.......",
+          "..#.....",
+          "....#...",
+          "........"
+        ]
+      },
+      {
+        name:"Niveau 5",
+        map:[
+          "........",
+          ".....#..",
+          "..##....",
+          "......#.",
+          "........",
+          "..S....#",
+          "........",
+          "........"
+        ]
+      },
+      {
+        name:"Niveau 6",
+        map:[
+          "..#......",
+          "....#....",
+          "......#..",
+          "......#S.",
+          ".........",
+          ".........",
+          "........."
+        ]
+      },
+      {
+        name:"Niveau 7",
+        map:[
+          "........#",
+          ".....##..",
+          "..#......",
+          "...S#....",
+          ".#.......",
+          ".........",
+          ".........",
+          "........."
+        ]
+      },
+      {
+        name:"Niveau 8",
+        map:[
+          "........",
+          "........",
+          "........",
+          "........",
+          ".....#..",
+          "...#.#..",
+          "..S..#..",
+          "........",
+          "........"
+        ]
+      },
+      {
+        name:"Niveau 9",
+        map:[
+          "..........",
+          "......#S..",
+          "....#.....",
+          "....#.....",
+          "..........",
+          ".....##...",
+          "..........",
+          "..........",
+          ".........."
+        ]
+      },
+      {
+        name:"Niveau 10",
+        map:[
+          ".........",
+          ".........",
+          "...S.....",
+          ".#.......",
+          ".........",
+          "#...#....",
+          "..#......",
+          "........."
+        ]
+      }
+    ];
+
+    function levelFromMap(data){
+      const rows=data.map.length;
+      const cols=Math.max(...data.map.map(row=>row.length));
+      const blocks=[];
+      let start={x:0,y:0};
+
+      for(let y=0;y<rows;y++){
+        const row=data.map[y].padEnd(cols,"#");
+
+        for(let x=0;x<cols;x++){
+          const char=row[x];
+
+          if(char==="S"){
+            start={x,y};
+          }
+
+          if(char==="#"){
+            blocks.push({x,y});
+          }
+        }
+      }
+
+      return {
+        name:data.name,
+        cols,
+        rows,
+        start,
+        blocks
+      };
+    }
+
+function makeLevel(index){
+  if(index<handmadeMaps.length){
+    return levelFromMap(handmadeMaps[index]);
+  }
+
+  const generatedIndex=index-handmadeMaps.length+5;
+  const rng=seededRandom(1000+generatedIndex*137),c=Math.min(10,6+Math.floor(generatedIndex/4)),r=Math.min(8,5+Math.floor(generatedIndex/5)),target=Math.min(12,Math.floor(generatedIndex*.8));
+  for(let a=0;a<180;a++){
+    const b=[],used=new Set(["0,0"]);
+    for(let i=0;i<target;i++){
+      const x=Math.floor(rng()*c),y=Math.floor(rng()*r),k=x+","+y;
+      if(k==="0,0"||used.has(k))continue;
+      used.add(k);b.push({x,y});
+    }
+    const lvl={name:"Généré "+(index+1),cols:c,rows:r,start:{x:0,y:0},blocks:b};
+    const sol=solveLevel(lvl,index<15?9000:18000);
+    if(sol){lvl.solution=sol;return lvl}
+  }
+  return{name:"Classique "+(index+1),cols:c,rows:r,start:{x:0,y:0},blocks:[]};
+}
+function solveLevel(lvl,limit){
+  const total=lvl.cols*lvl.rows-lvl.blocks.length,bs=new Set(lvl.blocks.map(b=>b.x+","+b.y)),si=lvl.start.y*lvl.cols+lvl.start.x,sm=1n<<BigInt(si),stack=[{x:lvl.start.x,y:lvl.start.y,mask:sm,count:1,path:""}],seen=new Set();let steps=0;
+  while(stack.length&&steps<limit){
+    steps++;const s=stack.pop();if(s.count>=total)return s.path;const key=s.x+","+s.y+"|"+s.mask.toString();if(seen.has(key))continue;seen.add(key);
+    for(const d of[{x:1,y:0,k:"R"},{x:0,y:1,k:"D"},{x:-1,y:0,k:"L"},{x:0,y:-1,k:"U"}]){
+      let x=s.x,y=s.y,mask=s.mask,count=s.count,moved=false;
+      while(true){
+        const nx=x+d.x,ny=y+d.y;if(nx<0||nx>=lvl.cols||ny<0||ny>=lvl.rows)break;if(bs.has(nx+","+ny))break;
+        const idx=ny*lvl.cols+nx,bit=1n<<BigInt(idx);if((mask&bit)!==0n)break;
+        x=nx;y=ny;mask|=bit;count++;moved=true;
+      }
+      if(moved)stack.push({x,y,mask,count,path:s.path+d.k});
+    }
+  }
+  return null;
+}
+function loadLevel(i){
+  currentLevel=Math.max(0,Math.min(TOTAL_LEVELS-1,i));level=makeLevel(currentLevel);cols=level.cols;rows=level.rows;blocks=level.blocks.map(b=>({...b}));start={...level.start};
+  cellSize=Math.min(58,Math.floor(Math.min(680/cols,580/rows)));canvas.width=cols*cellSize;canvas.height=rows*cellSize;path=[{...start}];moves=0;history=[];won=false;running=true;updateUI();draw();
+}
+function startGame(){overlay.classList.add("hidden");running=true;loadLevel(currentLevel)}
+function restartLevel(){running=true;overlay.classList.add("hidden");loadLevel(currentLevel);toast("Niveau relancé")}
+function nextLevel(){currentLevel=currentLevel<TOTAL_LEVELS-1?currentLevel+1:0;localStorage.setItem(SAVE_KEY,currentLevel);overlay.classList.add("hidden");loadLevel(currentLevel);toast("Niveau "+(currentLevel+1))}
+function undoMove(){if(history.length===0||won)return;const last=history.pop();path=last.path;moves=last.moves;running=true;overlay.classList.add("hidden");updateUI();draw()}
+function moveCat(dx,dy){
+  if(!running||won)return;const h=path[path.length-1];let x=h.x,y=h.y;const cells=[];
+  while(true){const nx=x+dx,ny=y+dy;if(!isInside(nx,ny)||isBlocked(nx,ny)||isBody(nx,ny))break;x=nx;y=ny;cells.push({x,y})}
+  if(cells.length===0){toast("Bloqué");return}
+  history.push({path:path.map(p=>({...p})),moves});path.push(...cells);moves++;updateUI();draw();if(isVictory()){winLevel();return}if(isStuck())showLose();
+}
+function isInside(x,y){return x>=0&&x<cols&&y>=0&&y<rows}
+function isBlocked(x,y){return blocks.some(b=>b.x===x&&b.y===y)}
+function isBody(x,y){return path.some(p=>p.x===x&&p.y===y)}
+function isVictory(){return path.length>=cols*rows-blocks.length}
+function isStuck(){const h=path[path.length-1];return ![{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}].some(d=>{const nx=h.x+d.x,ny=h.y+d.y;return isInside(nx,ny)&&!isBlocked(nx,ny)&&!isBody(nx,ny)})}
+function winLevel(){won=true;running=false;saveLauncherProgress();overlay.classList.remove("hidden");overlay.innerHTML=`<div><h2><span>Victoire</span> !</h2><p>Niveau ${currentLevel+1} terminé en <strong>${moves}</strong> coups.</p><div class="actions" style="justify-content:center;"><button class="btn primary" onclick="nextLevel()">Niveau suivant</button><button class="btn blue" onclick="restartLevel()">Rejouer</button><button class="btn" onclick="returnToMenu()">Menu</button></div></div>`}
+function showLose(){running=false;overlay.classList.remove("hidden");overlay.innerHTML=`<div><h2>Bloqué</h2><p>Tu es coincé avant d’avoir rempli la grille.</p><div class="actions" style="justify-content:center;"><button class="btn primary" onclick="restartLevel()">Réessayer</button><button class="btn blue" onclick="undoMove()">Undo</button><button class="btn" onclick="returnToMenu()">Menu</button></div></div>`}
+function updateUI(){const free=cols*rows-blocks.length;levelText.textContent=currentLevel+1;filledText.textContent=Math.round(path.length/free*100)+"%";movesText.textContent=moves}
+function draw(){ctx.clearRect(0,0,canvas.width,canvas.height);drawGrid();drawBlocks();drawCat()}
+function drawGrid(){for(let y=0;y<rows;y++){for(let x=0;x<cols;x++){ctx.fillStyle=(x+y)%2===0?"#ff9f7a":"#fb8f6b";ctx.fillRect(x*cellSize,y*cellSize,cellSize,cellSize)}}ctx.strokeStyle="rgba(255,255,255,.88)";ctx.lineWidth=5;ctx.strokeRect(0,0,canvas.width,canvas.height)}
+function drawBlocks(){for(const b of blocks){const x=b.x*cellSize,y=b.y*cellSize;ctx.fillStyle="#ffc092";ctx.fillRect(x+2,y+2,cellSize-4,cellSize-4);ctx.fillStyle="rgba(145,43,22,.34)";ctx.fillRect(x+8,y+cellSize-8,cellSize-8,8);ctx.fillRect(x+cellSize-8,y+8,8,cellSize-8)}}
+function drawCat(){for(let i=0;i<path.length;i++){const p=path[i],x=p.x*cellSize,y=p.y*cellSize;ctx.fillStyle="#ffe500";ctx.fillRect(x,y,cellSize,cellSize);const prev=path[i-1],next=path[i+1];if(prev)fillConnector(p,prev);if(next)fillConnector(p,next)}drawCatHead()}
+function fillConnector(a,b){const ax=a.x*cellSize,ay=a.y*cellSize;ctx.fillStyle="#ffe500";if(b.x===a.x+1)ctx.fillRect(ax+cellSize/2,ay,cellSize/2,cellSize);if(b.x===a.x-1)ctx.fillRect(ax,ay,cellSize/2,cellSize);if(b.y===a.y+1)ctx.fillRect(ax,ay+cellSize/2,cellSize,cellSize/2);if(b.y===a.y-1)ctx.fillRect(ax,ay,cellSize,cellSize/2)}
+function drawCatHead(){const h=path[path.length-1],x=h.x*cellSize,y=h.y*cellSize;ctx.fillStyle="#ffe500";ctx.fillRect(x,y,cellSize,cellSize);ctx.fillStyle="#fff7fb";ctx.fillRect(x+cellSize*.42,y+cellSize*.22,cellSize*.46,cellSize*.50);ctx.fillStyle="#2d1232";ctx.fillRect(x+cellSize*.52,y+cellSize*.34,cellSize*.09,cellSize*.09);ctx.fillRect(x+cellSize*.76,y+cellSize*.34,cellSize*.09,cellSize*.09);ctx.fillStyle="#f472b6";ctx.fillRect(x+cellSize*.50,y+cellSize*.58,cellSize*.12,cellSize*.08);ctx.fillRect(x+cellSize*.74,y+cellSize*.58,cellSize*.12,cellSize*.08)}
+function returnToMenu(){window.location.href="../../menu.html"}
+function toast(msg){toastEl.textContent=msg;toastEl.classList.add("show");setTimeout(()=>toastEl.classList.remove("show"),1600)}
+function saveLauncherProgress(){const raw=localStorage.getItem("nexus_play_profile_v2");if(!raw)return;const p=JSON.parse(raw);p.completed=p.completed||{};p.completed.longcat_level_1=true;if(currentLevel>=2)p.completed.longcat_level_3=true;if(currentLevel>=4)p.completed.longcat_level_5=true;if(currentLevel>=9)p.completed.longcat_level_10=true;localStorage.setItem("nexus_play_profile_v2",JSON.stringify(p))}
+document.addEventListener("keydown",e=>{if(pauseOverlayVisible)return;const key=e.key.toLowerCase();if(["arrowup","z","w"].includes(key))moveCat(0,-1);if(["arrowdown","s"].includes(key))moveCat(0,1);if(["arrowleft","q","a"].includes(key))moveCat(-1,0);if(["arrowright","d"].includes(key))moveCat(1,0);if(key==="r")restartLevel();if(key==="u")undoMove()});
+loadLevel(currentLevel);draw();
+</script>
+</body>
+</html>
